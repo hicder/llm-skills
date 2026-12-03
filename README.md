@@ -12,6 +12,14 @@ Delivers an objective, structured equity analysis of a stock or public company:
 - Assigns a clear verdict and score out of 5 for each dimension, backed by evidence-based analysis
 - Accounts for additional company-specific risks or catalysts and concludes with a synthesis of the scores and overall assessment
 
+### [`buffett-lens`](skills/buffett-lens/)
+
+A study aid for judging a business, stock, or investing decision through the principles Warren Buffett explained in his public Berkshire Hathaway letters:
+
+- Runs an 8-step checklist in order: circle of competence, how it makes money, moat, returns on capital, management, intrinsic value vs. margin of safety, permanent-loss risks, and temperament
+- Paraphrases his ideas and cites the source letter or year in brackets; it never invents quotes and does not speak for him
+- Ends with what is known, what is not, a verdict (“worth studying”, “wait for a better price”, or “too hard”), and the next question to answer. It gives no price targets and no buy/sell calls, and is education only, not investment advice
+
 ### [`commit-changes`](skills/commit-changes/)
 
 Safely commits local work onto a fresh branch off the latest default branch (`origin/main` or `origin/master`):
@@ -67,6 +75,8 @@ llm-skills/
 ├── install.sh
 └── skills/
     ├── analyze-stock/
+    │   └── SKILL.md
+    ├── buffett-lens/
     │   └── SKILL.md
     ├── commit-changes/
     │   └── SKILL.md
