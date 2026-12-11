@@ -28,6 +28,14 @@ Safely commits local work onto a fresh branch off the latest default branch (`or
 - Stashes uncommitted changes, fast-forwards the local base branch from `origin` (stopping on divergence), creates a new branch (`<type>/<short-kebab-summary>`), and restores the stash
 - Writes a **Conventional Commits** title and structured body explaining what changed and why, then stages, commits, and verifies the result
 
+### [`developer-orchestrator`](skills/developer-orchestrator/)
+
+Orchestrates a development task in T3 Code as sequential top-level threads — Antigravity Neon (medium) planning, OpenCode Muse Ember 1.1 free (max thinking) execution, Antigravity Neon (medium) review — then repeats fresh execute/review rounds (default cap: 5) until the reviewer reports no main concerns:
+
+- Verifies the exact provider/model/option casting via `orchestrator_capabilities` before launching, and stops instead of silently substituting models if they are unavailable
+- Passes each stage's full artifact (plan, execution report, review) verbatim into the next fresh thread in the shared checkout, with structured gates (`PLAN_READY`, `EXECUTE_READY`, `APPROVED`/`NO_MAIN_CONCERNS`) checked for consistency before proceeding
+- Classifies review findings as main vs. minor, ends the loop only on an approved review with zero main concerns, and escalates with open findings when the cycle cap is hit
+
 ### [`executive-summary`](skills/executive-summary/)
 
 Produces a scannable, high-signal executive research brief from a report, PDF, article, or long document:
@@ -79,6 +87,8 @@ llm-skills/
     ├── buffett-lens/
     │   └── SKILL.md
     ├── commit-changes/
+    │   └── SKILL.md
+    ├── developer-orchestrator/
     │   └── SKILL.md
     ├── executive-summary/
     │   └── SKILL.md
