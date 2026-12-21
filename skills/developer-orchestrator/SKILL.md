@@ -2,14 +2,15 @@
 name: developer-orchestrator
 description: >-
   Orchestrate a development task in T3 Code as a sequential chain of top-level
-  threads: an Antigravity Neon (medium) planning thread, an OpenCode Muse
-  Ember 1.1 free (max thinking) execute thread, an Antigravity Neon (medium)
-  review thread, then fresh execute/review threads repeating until the
-  reviewer reports no main concerns (max 5 review cycles by default). Use
+  threads: an Antigravity Neon (medium) planning thread, an OpenCode Vercel
+  DeepSeek V4.1 Flash 1214 (max thinking) execute thread, an Antigravity Neon
+  (medium) review thread, then fresh execute/review threads repeating until
+  the reviewer reports no main concerns (max 5 review cycles by default). Use
   whenever the user asks to spin up planning/execute/review threads, run a
   plan → execute → review loop, invoke developer-orchestrator, or wants work
-  done by Antigravity Neon for planning/review and OpenCode Ember for
-  execution — even if they do not name the skill or the exact models.
+  done by Antigravity Neon for planning/review and OpenCode Vercel DeepSeek
+  V4.1 Flash 1214 for execution — even if they do not name the skill or the
+  exact models.
 ---
 
 # Developer Orchestrator
@@ -22,7 +23,7 @@ so each stage gets an independent model pass instead of your self-approval.
 
 ```text
 Plan (Antigravity Neon, medium)
-  → Execute 1 (OpenCode Ember 1.1 free, max)
+  → Execute 1 (OpenCode Vercel DeepSeek V4.1 Flash 1214, max)
   → Review 1 (Antigravity Neon, medium)
   → Execute 2 → Review 2 → … → Execute 5 → Review 5
 Loop ends early when a review reports no main concerns.
@@ -32,20 +33,22 @@ Hard cap: 5 review cycles unless the user overrides the limit.
 ## Fixed casting — verify before first launch
 
 Resolve the exact instances from `orchestrator_capabilities` (search
-`"neon"` / `"ember"` if the default list omits models — lists can be
+`"neon"` / `"deepseek"` if the default list omits models — lists can be
 truncated). Call it once per invocation of this skill, before the first
 launch, and reuse the verified IDs for every round.
 
 | Stage | Provider instance | Model | Options |
 |---|---|---|---|
 | Plan | `antigravity` | `gemini-4-neon` | `thought_level: medium` |
-| Execute (every round) | `opencode` | `openrouter/meta/muse-ember-1.1:free` | `variant: max` |
+| Execute (every round) | `opencode` | `vercel/deepseek/deepseek-v4.1-flash-1214` | `variant: max` |
 | Review (every round) | `antigravity` | `gemini-4-neon` | `thought_level: medium` |
 
-"Neon medium" means the Neon model at medium thought level, and "Ember 1.1
-free, max thinking" means the OpenRouter Ember model at `variant: max`.
-Verify each option value against what capabilities actually returns for
-that model.
+"Neon medium" means the Neon model at medium thought level, and "Vercel
+DeepSeek V4.1 Flash 1214, max thinking" means the Vercel DeepSeek V4.1 Flash
+1214 model from OpenCode (listed in capabilities as
+`vercel/deepseek/deepseek-v4.1-flash-1214` under the `opencode` provider
+instance) at `variant: max`. Verify each option value against what
+capabilities actually returns for that model.
 
 If the exact provider instance, model, or option value is unavailable (or
 the instance is disabled), **stop and tell the user** what capabilities
@@ -53,10 +56,11 @@ returned. Never silently substitute another provider, model, or thinking
 level, and never fall back to your own inherited model for a stage. A
 substitution happens only if the user explicitly approves the replacement.
 
-Tool names below (`t3_thread_launch`, `t3_thread_wait`, `t3_thread_read`,
-`t3_pending_request`) refer to the T3 orchestration tools; in a harness
-where they are exposed through Code Mode, call them through that runtime
-by the same names. Do not substitute shell commands or forge CLIs for them.
+Tool names below (`t3_worktree_status`, `t3_thread_launch`, `t3_thread_wait`,
+`t3_thread_read`, `t3_pending_request`) refer to the T3 orchestration tools; in
+a harness where they are exposed through Code Mode, call them through that
+runtime by the same names. Do not substitute shell commands or forge CLIs for
+them.
 
 ## Defaults and overrides
 
@@ -64,11 +68,23 @@ Defaults, changeable by the user in the invoking message:
 
 - **Threads:** new top-level T3 threads, one fresh thread per stage and per
   round. Never reuse a previous stage's thread for a later round.
-- **Workspace:** the current project checkout, shared by every stage
-  sequentially (omit `workspaceStrategy`, or use `root`), so each thread
-  sees the previous thread's edits. No worktrees, no scratch workspace —
-  unless this thread has no project, in which case stop and ask the user
-  which project to run in before launching anything.
+- **Workspace:** the exact same checkout/worktree as this original thread,
+  shared by every stage sequentially, so each thread sees the previous
+  thread's edits. Before the first launch, call `t3_worktree_status`:
+  - If `attached` is `true`, record its `worktreePath` and pass
+    `workspaceStrategy: { type: "existing_worktree", worktreePath: "<worktreePath>" }`
+    on **every** `t3_thread_launch` call (omitting `workspaceStrategy` or
+    passing `root` launches in the project root checkout instead of this
+    thread's worktree). If `attached` is `true` but `worktreePath` is
+    missing or empty, stop and report the error.
+  - If `attached` is `false` (not in a worktree), omit `workspaceStrategy`
+    (or pass `{ type: "root" }`) so stages share this same project checkout.
+    If this thread has no project (e.g., `projectWorkspaceRoot` is missing
+    or empty), stop and ask the user which project to run in before
+    launching anything.
+  - Never create new worktrees or use a scratch workspace. If
+    `t3_worktree_status` is unavailable or fails, stop and tell the user
+    rather than guessing `root`.
 - **Cycle cap:** 5 review cycles. One cycle = one review. The sequence is
   Plan → Execute 1 → Review 1 → … → Execute 5 → Review 5 at most; if
   Review 5 still has main concerns, stop and escalate (no Execute 6).
@@ -97,8 +113,12 @@ proceed — the planner flags non-blocking unknowns in the plan.
    by their `link` in the prompt and in your updates to the user.
 3. **Inherit, never exceed.** Omit `runtimeMode` so stages inherit yours;
    never request a mode broader than your own. Omit `projectId` to launch
-   in the current project. Use a stable `clientRequestId` per launch so a
-   lost reply retries the same launch instead of duplicating the thread.
+   in the current project, and always reuse the `workspaceStrategy`
+   resolved from `t3_worktree_status` (when `attached` is `true`, pass
+   `{ type: "existing_worktree", worktreePath: "<worktreePath>" }`) so
+   every stage stays in this thread's worktree/checkout. Use a stable
+   `clientRequestId` per launch so a lost reply retries the same launch
+   instead of duplicating the thread.
 4. **Modes per stage.** Planner: `interactionMode: "plan"`; if the launch
    rejects plan mode, retry that same launch once in `default` mode (same
    model) and note the deviation to the user — the do-not-edit prompt
@@ -148,7 +168,8 @@ Read-only exploration of the codebase is expected.
 <task>
 
 ## Orchestrator context
-- Project/workspace: the current checkout (shared with later threads).
+- Project/workspace: <worktreePath if attached, else "the current checkout">
+  (same worktree/checkout as the orchestrator thread, shared with later threads).
 - Capture the baseline dirty state (`git status --short`) in your plan so
   later stages can tell pre-existing user changes from new work.
 - This plan will be handed verbatim to an execute thread, then reviewed
@@ -177,7 +198,7 @@ their decision before launching anything else.
 ## Stage 2 — Execute (initial and fix rounds)
 
 Launch a top-level thread; title `[Execute N] <short-task-slug>`;
-OpenCode Ember 1.1 free, `variant: max`.
+OpenCode Vercel DeepSeek V4.1 Flash 1214, `variant: max`.
 
 For round 1 the prompt carries the plan; for fix rounds it carries the
 latest review instead (template below covers both — include every section
@@ -185,7 +206,8 @@ that applies).
 
 ```text
 You are an execute thread in an orchestrated plan → execute → review
-workflow. Implement the work described below in the current checkout.
+workflow. Implement the work described below in
+<worktreePath if attached, else "the current checkout">.
 
 ## Original task (verbatim from the user)
 <task>
@@ -241,7 +263,8 @@ Antigravity Neon medium; `interactionMode: "default"`.
 ```text
 You are an independent review thread. Do not edit, create, or delete any
 files, and do not fix anything yourself. Assume the execution report may
-be incomplete or wrong; verify against the actual working tree.
+be incomplete or wrong; verify against the actual working tree in
+<worktreePath if attached, else "the current checkout">.
 
 ## Original task (verbatim from the user)
 <task>
@@ -313,7 +336,7 @@ Outcome: APPROVED after <N> review cycle(s)
 
 ## Thread chain
 1. [Plan] <link> — Antigravity Neon (medium)
-2. [Execute 1] <link> — OpenCode Ember 1.1 free (max)
+2. [Execute 1] <link> — OpenCode Vercel DeepSeek V4.1 Flash 1214 (max)
 3. [Review 1] <link> — Antigravity Neon (medium)
    … (every round, in order)
 
@@ -346,5 +369,8 @@ instead and state what decision/input you need from the user next.)
 - Do not parallelize stages, launch downstream on a missing/blocked
   artifact, exceed the cycle cap, or invent an approval the reviewer did
   not give.
+- Do not omit `workspaceStrategy` (or pass `root`) when this thread is
+  attached to a worktree, and do not create a new worktree or scratch
+  workspace for any stage.
 - Do not swap models/providers silently when the cast models are missing,
   and do not put secrets in any thread prompt.
