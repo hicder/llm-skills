@@ -30,11 +30,51 @@ Safely commits local work onto a fresh branch off the latest default branch (`or
 
 ### [`developer-orchestrator`](skills/developer-orchestrator/)
 
-Orchestrates a development task in T3 Code as sequential top-level threads — Antigravity Neon (medium) planning, OpenCode Muse Ember 1.1 free (max thinking) execution, Antigravity Neon (medium) review — then repeats fresh execute/review rounds (default cap: 5) until the reviewer reports no main concerns:
+Orchestrates a development task in T3 Code as sequential top-level threads — Antigravity Neon (medium) planning, OpenCode Vercel DeepSeek V4.1 Flash 1214 (max thinking) (`vercel/deepseek/deepseek-v4.1-flash-1214`, `variant: max`) execution, Antigravity Neon (medium) review — then repeats fresh execute/review rounds (default cap: 5) until the reviewer reports no main concerns:
 
 - Verifies the exact provider/model/option casting via `orchestrator_capabilities` before launching, and stops instead of silently substituting models if they are unavailable
 - Passes each stage's full artifact (plan, execution report, review) verbatim into the next fresh thread in the shared checkout, with structured gates (`PLAN_READY`, `EXECUTE_READY`, `APPROVED`/`NO_MAIN_CONCERNS`) checked for consistency before proceeding
 - Classifies review findings as main vs. minor, ends the loop only on an approved review with zero main concerns, and escalates with open findings when the cycle cap is hit
+
+### [`developer-orchestrator-ds`](skills/developer-orchestrator-ds/)
+
+The same orchestrated plan → execute → review loop as `developer-orchestrator`, but execution runs on OpenCode DeepSeek V4.1 Flash 1214 (`deepseek/deepseek-flash`, `variant: max`) instead of OpenCode Vercel DeepSeek V4.1 Flash 1214:
+
+- Planning and review stay on Antigravity Neon (medium), with one fresh top-level thread per stage and round in the shared checkout
+- Verifies the exact provider/model/option casting via `orchestrator_capabilities` before launching, and stops instead of silently substituting models if they are unavailable
+- Uses the same structured artifacts, closing-marker gates, main-vs-minor finding classification, 5-cycle cap, and escalation rules
+
+### [`developer-orchestrator-ds-fast`](skills/developer-orchestrator-ds-fast/)
+
+The same orchestrated plan → execute → review loop as `developer-orchestrator-ds`, but execution runs on OpenCode Go DeepSeek V4.1 Flash 1214 Fast (`opencode-go/deepseek-v4.1-flash-fast`, `variant: max`) instead of OpenCode DeepSeek V4.1 Flash 1214:
+
+- Planning and review stay on Antigravity Neon (medium), with one fresh top-level thread per stage and round in the shared checkout
+- Verifies the exact provider/model/option casting via `orchestrator_capabilities` before launching, and stops instead of silently substituting models if they are unavailable
+- Uses the same structured artifacts, closing-marker gates, main-vs-minor finding classification, 5-cycle cap, and escalation rules
+
+### [`developer-orchestrator-ds-go`](skills/developer-orchestrator-ds-go/)
+
+The same orchestrated plan → execute → review loop as `developer-orchestrator-ds`, but execution runs on OpenCode Go DeepSeek V4.1 Flash 1214 (`opencode-go/deepseek-v4.1-flash`, `variant: max`) instead of `deepseek/deepseek-flash`:
+
+- Planning and review stay on Antigravity Neon (medium), with one fresh top-level thread per stage and round in the shared checkout
+- Verifies the exact provider/model/option casting via `orchestrator_capabilities` before launching, and stops instead of silently substituting models if they are unavailable
+- Uses the same structured artifacts, closing-marker gates, main-vs-minor finding classification, 5-cycle cap, and escalation rules
+
+### [`developer-orchestrator-ember`](skills/developer-orchestrator-ember/)
+
+The same orchestrated plan → execute → review loop as `developer-orchestrator`, but execution runs on OpenCode Go Muse Ember 1.1 (`opencode-go/muse-ember-1.1`, `variant: max`) instead of OpenCode Vercel DeepSeek V4.1 Flash 1214:
+
+- Planning and review stay on Antigravity Neon (medium), with one fresh top-level thread per stage and round in the shared checkout
+- Verifies the exact provider/model/option casting via `orchestrator_capabilities` before launching, and stops instead of silently substituting models if they are unavailable
+- Uses the same structured artifacts, closing-marker gates, main-vs-minor finding classification, 5-cycle cap, and escalation rules
+
+### [`developer-orchestrator-helium`](skills/developer-orchestrator-helium/)
+
+The same orchestrated plan → execute → review loop as `developer-orchestrator`, but execution runs on Antigravity Helium (high) (`gemini-helium`, `thought_level: high`) instead of OpenCode Vercel DeepSeek V4.1 Flash 1214:
+
+- Planning and review stay on Antigravity Neon (medium), with one fresh top-level thread per stage and round in the shared checkout
+- Verifies the exact provider/model/option casting via `orchestrator_capabilities` before launching, and stops instead of silently substituting models if they are unavailable
+- Uses the same structured artifacts, closing-marker gates, main-vs-minor finding classification, 5-cycle cap, and escalation rules
 
 ### [`executive-summary`](skills/executive-summary/)
 
@@ -89,6 +129,16 @@ llm-skills/
     ├── commit-changes/
     │   └── SKILL.md
     ├── developer-orchestrator/
+    │   └── SKILL.md
+    ├── developer-orchestrator-ds/
+    │   └── SKILL.md
+    ├── developer-orchestrator-ds-fast/
+    │   └── SKILL.md
+    ├── developer-orchestrator-ds-go/
+    │   └── SKILL.md
+    ├── developer-orchestrator-ember/
+    │   └── SKILL.md
+    ├── developer-orchestrator-helium/
     │   └── SKILL.md
     ├── executive-summary/
     │   └── SKILL.md
